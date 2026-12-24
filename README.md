@@ -16,12 +16,13 @@ bundle (a single repo + its coding agents). This bundle is the manager that dele
 | **delegates** | the ACP/A2A spawn spine (ships with protoAgent) | **enabled** |
 | **[portfolio](https://github.com/protoLabsAI/portfolio-plugin)** | orchestrate + **spawn** teams: `portfolio_spinup_team`, `dispatch`, `rollup`, `diff`/`watch`, `link`/`plan`/`autodispatch`, `autodispose` | **enabled** |
 | **[project_board](https://github.com/protoLabsAI/projectBoard-plugin)** | beads-backed board + ACP spawn loop — the **team's** board | installed, off |
-| **[agent_browser](https://github.com/protoLabsAI/agent-browser-plugin)** | browser automation — the **team's** browser | installed, off |
+| **agent_browser** | browser automation — the **team's** browser (ships with protoAgent) | off |
+| **[github](https://github.com/protoLabsAI/github-plugin)** | file and triage issues and PRs across repos. **Write access is on**, so it can open, comment on and label issues without asking. It can also merge a PR; that takes an extra confirm flag from the agent, not your approval | **enabled** |
 
 ### Why the team plugins are installed but off
 A Portfolio Manager doesn't run a board. But the **Lead Engineer teams it spawns do** —
 and a spawned team's `plugins.dir` defaults to **this host's** plugins dir. So this archetype
-installs `project_board` (+ `agent_browser`) here, off by default, and every team the PM
+installs `project_board` here, off by default, and every team the PM
 spins up discovers them on this host without a per-team reinstall. **Install once, provision
 many teams.**
 
@@ -40,7 +41,7 @@ Install ≠ enable ≠ trust — the installer prints the suggested `plugins.ena
 apply them to your `config/langgraph-config.yaml`:
 ```yaml
 plugins:
-  enabled: [delegates, portfolio]
+  enabled: [delegates, portfolio, github]
 # That's it — no team_template needed. Spawned teams INHERIT the PM's own gateway
 # (portfolio v0.14+): the PM's resolved model.api_base + its OPENAI_API_KEY (via the team's
 # environment) carry over, so a team boots ready to think with zero creds prep. Only set a
@@ -48,11 +49,21 @@ plugins:
 # portfolio:
 #   team_template: /path/to/your/team-template   # optional — a per-team gateway/config
 ```
-then restart. The board the PM's teams run needs the `br` (beads) CLI on this host.
+then restart.
+
+**Before you start your first team**, this computer needs:
+- protoAgent 0.244.1 or later
+- `gh`, the GitHub CLI, signed in (`gh auth login`)
+- the coding agents the default team uses: `proto` and `claude-agent-acp`. To use others, edit
+  a copy of the team template and point `portfolio.team_template` at it
+- `br` (beads), which the board downloads by itself on first run
+
+Teams run coding agents that execute commands on this computer. Each works in its own copy of
+the repo, but that is not a sandbox.
 
 **One-pick setup:** installing the bundle also registers a **"Portfolio Manager"** archetype
-in the new-agent picker (ADR 0042) — pick it and you get a PM with `delegates`+`portfolio`
-enabled and the manager persona set, no YAML. With gateway inheritance there's nothing else
+in the new-agent picker (ADR 0042) — pick it and you get a PM with `delegates`, `portfolio` and
+`github` enabled and the manager persona set, no YAML. With gateway inheritance there's nothing else
 to configure: spin up a team and it runs on your gateway.
 
 ## Spinning up teams

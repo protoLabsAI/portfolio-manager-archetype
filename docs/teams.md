@@ -1,9 +1,9 @@
-# How your Roxy's teams work
+# How a Portfolio Manager's teams work
 
-Roxy is a **Portfolio Manager** (the `portfolio-manager-archetype` bundle): one agent that orchestrates
-work across *many* project teams instead of writing code herself. This guide covers how
+A **Portfolio Manager** (the `portfolio-manager-archetype` bundle) is one agent that orchestrates
+work across *many* project teams instead of writing code itself. This guide covers how
 those teams come into being, what each one carries, and how a feature climbs from "spec"
-to "merged PR" once she's dispatched it.
+to "merged PR" once it's dispatched.
 
 ## The two tiers
 
@@ -11,16 +11,16 @@ to "merged PR" once she's dispatched it.
 
 | Tier | Runs | Board? |
 |---|---|---|
-| **Roxy** (the PM) | `delegates` + `portfolio`, enabled | **None — board-less by design** |
+| **Portfolio Manager** | `delegates` + `portfolio` + `github`, enabled | **None — board-less by design** |
 | **A team** (per repo) | its own `project_board`, in its own protoAgent instance | **One board per team, one repo per board** |
 
-Roxy doesn't hold a `.beads` database, doesn't open worktrees, and doesn't dispatch a
+The Portfolio Manager doesn't hold a `.beads` database, doesn't open worktrees, and doesn't dispatch a
 coding agent directly. She uses the **`portfolio`** plugin to spin up a **team** — a
 separate, fully-fledged protoAgent instance running `project_board` for exactly one
 repo — and talks to it over **A2A**. `project_board` + `agent_browser` ship *installed
-but disabled* on Roxy's own instance for exactly one reason: a spawned team's plugin
-discovery defaults to Roxy's host, so every team she spins up finds them there with no
-per-team install. Roxy never enables them herself.
+but disabled* on the Portfolio Manager's own instance for exactly one reason: a spawned team's plugin
+discovery defaults to the Portfolio Manager's host, so every team it spins up finds them there with no
+per-team install. It never enables them itself.
 
 ```
 portfolio_spinup_team(name="docs-team", repo="/abs/path/to/repo")
@@ -29,7 +29,7 @@ portfolio_spinup_team(name="docs-team", repo="/abs/path/to/repo")
 
 portfolio_dispatch(board="docs-team", title=…, spec=…, acceptance_criteria=…)
   → sent over A2A; docs-team's OWN lead agent creates + readies the feature on
-    its OWN board — Roxy never touches its repo or its .beads directly
+    its OWN board — the Portfolio Manager never touches its repo or its .beads directly
 
 portfolio_rollup()  /  portfolio_diff()  /  portfolio_watch()
   → bounded, cross-board visibility: lane counts + only what's blocked or just
@@ -41,7 +41,7 @@ portfolio_autodispose()
 
 Each team is genuinely isolated: its own `.beads/*.db`, its own git worktrees, its own
 coder delegates. A bug or a stuck loop on one team's board can't touch another's, and
-Roxy's context stays a rollup, never a merge of every team's raw state.
+the Portfolio Manager's context stays a rollup, never a merge of every team's raw state.
 
 ## Templates: what a team is cloned from
 
@@ -60,11 +60,11 @@ The bundle's default template (from the `portfolio` plugin's
 enables `project_board` + `delegates`, declares an ACP coder (`proto`, the first-class
 protoLabs coding agent) scoped to `{{REPO}}`, and wires it into the board's `coders`
 ladder. **Empty is the happy path**: leave `model.api_base` blank in the template and a
-spawned team inherits Roxy's own resolved gateway + `OPENAI_API_KEY` through its
+spawned team inherits the Portfolio Manager's own resolved gateway + `OPENAI_API_KEY` through its
 environment, so it runs real turns with zero creds prep. Only fill in a gateway (and a
-sibling `secrets.yaml`) for a team you want on a *different* gateway than Roxy's.
+sibling `secrets.yaml`) for a team you want on a *different* gateway than the Portfolio Manager's.
 
-Point Roxy at **your own** template once you outgrow the generic default:
+Point the Portfolio Manager at **your own** template once you outgrow the generic default:
 
 ```yaml
 # your langgraph-config.yaml
@@ -126,7 +126,7 @@ with backoff instead of climbing — a bigger model doesn't fix a flaky network 
 This ladder is throwing progressively bigger brains at the same shot; it ships today
 in `project_board`.
 
-### Axis 2 — execution-grounded search (landing per ADR 0064)
+### Axis 2 — execution-grounded search (ADR 0064)
 
 The second axis doesn't change *which model* answers — it changes *how hard the board
 searches* on a fixed model, gated on whether the result actually **passes tests**:
@@ -144,13 +144,13 @@ those criteria into runnable tests and uses them as the selector, instead of shi
 whatever the coder produced and finding out from PR review. `project_board` already ships
 an initial execution-grounded step here (best-of-N candidate selection, gated on your
 `local_gate_cmd` when one's configured) — the full ladder (tree-search refinement, the
-fusion rung) is landing as the standalone **`coder`** plugin, which composes into the
-board loop.
+fusion rung) comes from the **`coder`** plugin, which ships with protoAgent and which the
+default team template turns on.
 
 **The two axes together:** tier escalation asks *"can a smarter model do this?"*; the
 execution-grounded ladder asks *"can this same model find a passing answer if it searches
 harder?"* — a hard, well-specified feature can climb tiers *and* search rungs before it
-blocks. Neither axis is Roxy's concern: she only ever sees the outcome (merged / blocked)
+blocks. Neither axis is the Portfolio Manager's concern: it only ever sees the outcome (merged / blocked)
 and the cost in `portfolio_rollup` — the ladder is entirely a `project_board` (team-tier)
 concern.
 
@@ -159,7 +159,7 @@ concern.
 Say you want a standing team for two of your own repos, each with its own gate command:
 
 ```yaml
-# langgraph-config.yaml — on Roxy
+# langgraph-config.yaml — on the Portfolio Manager
 plugins:
   enabled: [delegates, portfolio]
 
