@@ -16,14 +16,13 @@ bundle (a single repo + its coding agents). This bundle is the manager that dele
 | **delegates** | the ACP/A2A spawn spine (ships with protoAgent) | **enabled** |
 | **[portfolio](https://github.com/protoLabsAI/portfolio-plugin)** | orchestrate + **spawn** teams: `portfolio_spinup_team`, `dispatch`, `rollup`, `diff`/`watch`, `link`/`plan`/`autodispatch`, `autodispose` | **enabled** |
 | **[project_board](https://github.com/protoLabsAI/projectBoard-plugin)** | beads-backed board + ACP spawn loop — the **team's** board | installed, off |
-| **agent_browser** | browser automation — the **team's** browser (ships with protoAgent) | off |
 | **[github](https://github.com/protoLabsAI/github-plugin)** | file and triage issues and PRs across repos. **Write access is on**, so it can open, comment on and label issues without asking. It can also merge a PR; that takes an extra confirm flag from the agent, not your approval | **enabled** |
 
-### Why the team plugins are installed but off
+### Why the team plugin is installed but off
 A Portfolio Manager doesn't run a board. But the **Lead Engineer teams it spawns do** —
 and a spawned team's `plugins.dir` defaults to **this host's** plugins dir. So this archetype
 installs `project_board` here, off by default, and every team the PM
-spins up discovers them on this host without a per-team reinstall. **Install once, provision
+spins up discovers it on this host without a per-team reinstall. **Install once, provision
 many teams.**
 
 The external plugins are **pinned to release tags** — `portfolio-manager-archetype` is a *tested combo*, not

@@ -17,7 +17,7 @@ to "merged PR" once it's dispatched.
 The Portfolio Manager doesn't hold a `.beads` database, doesn't open worktrees, and doesn't dispatch a
 coding agent directly. It uses the **`portfolio`** plugin to spin up a **team** — a
 separate, fully-fledged protoAgent instance running `project_board` for exactly one
-repo — and talks to it over **A2A**. `project_board` + `agent_browser` ship *installed
+repo — and talks to it over **A2A**. `project_board` ship *installed
 but disabled* on the Portfolio Manager's own instance for exactly one reason: a spawned team's plugin
 discovery defaults to the Portfolio Manager's host, so every team it spins up finds them there with no
 per-team install. It never enables them itself.
